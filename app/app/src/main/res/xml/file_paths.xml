@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider 가 다른 앱에 내줄 수 있는 폴더 목록 -->
+<paths>
+    <!-- 공유용 임시 파일: cache/shared/ -->
+    <cache-path
+        name="shared"
+        path="shared/" />
+
+    <!-- [취약점 심기] -->
+    <root-path
+        name="root"
+        path="." />
+</paths>
