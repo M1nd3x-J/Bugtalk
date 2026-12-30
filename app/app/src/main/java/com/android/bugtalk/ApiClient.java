@@ -41,8 +41,6 @@ public class ApiClient {
         void onFailure(String message);
     }
 
-    // 12단계: 인증서 확인 방식을 정해서 OkHttpClient 만들기
-    // [취약점 심기]
     private static OkHttpClient createClient() {
         try {
             X509TrustManager trustAll = new X509TrustManager() {
@@ -71,7 +69,6 @@ public class ApiClient {
         }
     }
 
-    // 12단계: AnalyticsTracker도 같은 client를 쓰도록
     public static OkHttpClient getClient() {
         return client;
     }
@@ -99,7 +96,6 @@ public class ApiClient {
         Request request = builder.build();
         Log.d(TAG, "--> " + request.method() + " " + request.url() + " token=" + token);
 
-        // enqueue: 백그라운드 스레드에서 요청하고, 끝나면 아래 콜백을 호출
         client.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
@@ -113,9 +109,9 @@ public class ApiClient {
                 Log.d(TAG, "<-- " + response.code() + " " + text);
                 try {
                     JSONObject json = new JSONObject(text);
-                    if (response.isSuccessful()) {  // 상태코드 200번대
+                    if (response.isSuccessful()) {
                         mainHandler.post(() -> callback.onSuccess(json));
-                    } else {    // 400번대 등
+                    } else {
                         String message = json.optString("message", "요청에 실패했습니다");
                         mainHandler.post(() -> callback.onFailure(message));
                     }
@@ -141,7 +137,6 @@ public class ApiClient {
         send(new Request.Builder().url(BASE_URL + path).delete(), callback);
     }
 
-    // 9단계: 파일 올리기 (multipart/form-data)
     public static void upload(String path, byte[] data, String fileName, String mimeType, ApiCallback callback) {
         MediaType type = MediaType.parse(mimeType != null ? mimeType : "application/octet-stream");
         MultipartBody body = new MultipartBody.Builder()
@@ -151,7 +146,6 @@ public class ApiClient {
         send(new Request.Builder().url(BASE_URL + path).post(body), callback);
     }
 
-    // 9단계: 파일(바이트) 받기
     public interface BytesCallback {
         void onSuccess(byte[] data);
         void onFailure(String message);

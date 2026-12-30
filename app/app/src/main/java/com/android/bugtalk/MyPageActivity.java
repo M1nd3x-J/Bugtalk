@@ -46,7 +46,6 @@ public class MyPageActivity extends AppCompatActivity {
     private MaterialSwitch bioLogin;
     private BioStore bioStore;
 
-    // 9단계: 프로필 사진 고르기 (Photo Picker)
     private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null) {
@@ -99,7 +98,6 @@ public class MyPageActivity extends AppCompatActivity {
         findViewById(R.id.logout_btn).setOnClickListener(v -> logout());
     }
 
-    // 선물하고 돌아왔을 때 잔액·내역이 바로 바뀌도록 onResume 에서 불러오기
     @Override
     protected void onResume() {
         super.onResume();
@@ -144,7 +142,6 @@ public class MyPageActivity extends AppCompatActivity {
         });
     }
 
-    // 내역을 한 줄씩 item_point_log 로 만들어 log_list 에 붙이기
     private void showLogs(JSONArray logs) {
         logList.removeAllViews();
 
@@ -181,7 +178,6 @@ public class MyPageActivity extends AppCompatActivity {
         }
     }
 
-    // 하단 시트: 앨범에서 선택 / 기본 이미지로 변경
     private void showPhotoSheet() {
         BottomSheetDialog sheet = new BottomSheetDialog(this, R.style.BtBottomSheetDialog);
         View view = getLayoutInflater().inflate(R.layout.sheet_profile_photo, null);
@@ -201,7 +197,6 @@ public class MyPageActivity extends AppCompatActivity {
         sheet.show();
     }
 
-    // ① 사진을 올려 주소를 받고 → ② 그 주소를 내 프로필로 저장
     private void uploadProfile(Uri uri) {
         byte[] data;
         try {
@@ -225,7 +220,6 @@ public class MyPageActivity extends AppCompatActivity {
                 });
     }
 
-    // 서버에 내 프로필 사진 주소 저장 (null 이면 기본 이미지)
     private void saveProfileImage(String url) {
         JSONObject body = new JSONObject();
         try {
@@ -248,23 +242,21 @@ public class MyPageActivity extends AppCompatActivity {
         });
     }
 
-    // 사진이 있으면 원 안에 꽉 차게, 없으면 기본 사람 아이콘
     private void showProfile(String path) {
         if (path == null) {
             Glide.with(this).clear(profileImage);
-            int padding = Math.round(12 * getResources().getDisplayMetrics().density);  // 12dp -> px
+            int padding = Math.round(12 * getResources().getDisplayMetrics().density);
             profileImage.setPadding(padding, padding, padding, padding);
             ImageViewCompat.setImageTintList(profileImage,
                     ContextCompat.getColorStateList(this, R.color.gray_400));
             profileImage.setImageResource(R.drawable.ic_person);
         } else {
             profileImage.setPadding(0, 0, 0, 0);
-            ImageViewCompat.setImageTintList(profileImage, null);   // 사진에 회색 틴트가 덮이지 않게
+            ImageViewCompat.setImageTintList(profileImage, null);
             ImageUtil.load(profileImage, path);
         }
     }
 
-    // 스위치를 누르면 켜짐/꺼짐이 이미 바뀐 상태로 들어옴
     private void onBioClick() {
         if (!bioLogin.isChecked()) {
             bioStore.clear();
@@ -282,7 +274,6 @@ public class MyPageActivity extends AppCompatActivity {
             return;
         }
 
-        // 켜기 전에 본인 지문인지 한 번 확인
         BioHelper.show(this, getString(R.string.bio_setup_title), getString(R.string.bio_setup_subtitle),
                 getString(R.string.bio_cancel), new BioHelper.Callback() {
                     @Override
@@ -314,12 +305,10 @@ public class MyPageActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    // 값이 없으면(null) "-" 표시
     private static String textOrDash(JSONObject json, String key) {
         return json.isNull(key) ? "-" : json.optString(key);
     }
 
-    // 5000 -> "5,000"
     private static String formatNumber(int number) {
         return String.format(Locale.KOREA, "%,d", number);
     }

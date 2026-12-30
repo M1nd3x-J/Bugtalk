@@ -101,7 +101,6 @@ public class LoginActivity extends AppCompatActivity {
                 .show();
     }
 
-    // [취약점 심기] 버전을 7번 누르면 개발자 메뉴
     private void onVersionTap() {
         versionTapCount++;
         if (versionTapCount >= 7) {
@@ -116,7 +115,6 @@ public class LoginActivity extends AppCompatActivity {
                 getString(R.string.bio_enter_password), new BioHelper.Callback() {
                     @Override
                     public void onSuccess() {
-                        // [취약점 심기] 저장해 둔 아이디·비밀번호를 꺼내 그대로 로그인
                         inputId.setText(bioStore.getUserId());
                         inputPass.setText(bioStore.getUserPass());
                         attemptLogin();
@@ -124,7 +122,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onFail() {
-                        inputPass.requestFocus();   // "비밀번호 입력"을 누르면 비밀번호 칸으로
+                        inputPass.requestFocus();
                     }
                 });
     }
@@ -138,7 +136,6 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // 서버에 보낼 JSON : {"username": "...", "password": "..."}
         JSONObject body = new JSONObject();
         try {
             body.put("username", id);
@@ -164,7 +161,7 @@ public class LoginActivity extends AppCompatActivity {
                 JSONObject user = response.optJSONObject("user");
                 CurrentUser.set(user);
                 CurrentUser.password = pass;
-                AnalyticsTracker.track(LoginActivity.this, "login");   // 12단계
+                AnalyticsTracker.track(LoginActivity.this, "login");
 
                 String nickname = (user != null) ? user.optString("nickname") : id;
 

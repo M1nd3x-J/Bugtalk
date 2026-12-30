@@ -9,7 +9,6 @@ import javax.crypto.spec.SecretKeySpec;
 
 public class CryptoUtil {
 
-    // AES-128 키 (16바이트)
     private static final String KEY = "BugTalk2026Key!!";
     private static final String TRANSFORMATION = "AES/ECB/PKCS5Padding";
 

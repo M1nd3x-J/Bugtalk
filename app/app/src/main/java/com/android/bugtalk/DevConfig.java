@@ -3,8 +3,6 @@ package com.android.bugtalk;
 import android.content.Context;
 
 public class DevConfig {
-    // 개발자 메뉴의 "관리자 계정으로 로그인"에서 쓰는 테스트 계정
-    // [취약점 심기]
     public static final String DEV_ADMIN_ID = "devadmin";
     public static final String DEV_ADMIN_PASS = "devadmin!2026";
 

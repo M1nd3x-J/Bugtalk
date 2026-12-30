@@ -1,15 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-BugTalk 백엔드 (학습용 의도적 취약 서버)
-
-!!! 경고 !!!
-이 서버는 모의해킹 실습을 위해 일부러 취약하게 만들었습니다.
-- 반드시 내 PC(localhost)에서만 실행하세요. 외부에 공개하지 마세요.
-- 실제 개인정보나 실제 비밀번호를 넣지 마세요.
-
-에뮬레이터에서는 10.0.2.2:5000 으로 접속하면 PC의 127.0.0.1:5000 에 연결됩니다.
-취약점이 어디 있는지는 직접 찾아보세요. 정답지는 진단 단계에서 드립니다.
-"""
 import base64
 import hashlib
 import hmac
@@ -25,15 +13,12 @@ app.json.ensure_ascii = False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "bugtalk.db")
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")  # 9단계: 업로드한 이미지가 저장되는 폴더
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 업로드 최대 10MB
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 JWT_SECRET = "bugtalk-secret"
 
 
-# ---------------------------------------------------------------------------
-# DB
-# ---------------------------------------------------------------------------
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -140,7 +125,6 @@ def init_db():
 
 
 def migrate(db):
-    # 예전 버전에서 만든 bugtalk.db 에 새 컬럼이 없으면 추가
     def columns(table):
         return [r[1] for r in db.execute("PRAGMA table_info(%s)" % table)]
 
@@ -157,7 +141,6 @@ def migrate(db):
 
 
 def seed_point_logs(db):
-    # 8단계: 포인트 내역 확인용 예시 (내역이 비어 있을 때 한 번만)
     if db.execute("SELECT COUNT(*) FROM point_logs").fetchone()[0] > 0:
         return
     now = int(time.time())
@@ -172,7 +155,6 @@ def seed_point_logs(db):
 
 
 def seed_images(db):
-    # 9단계: 예시 이미지 연결 (DB 마다 한 번만, uploads 폴더에 예시 파일이 있을 때)
     if db.execute("PRAGMA user_version").fetchone()[0] >= 9:
         return
     samples = {
@@ -195,7 +177,6 @@ def seed_images(db):
 
 
 def seed_more_posts(db):
-    # 5단계: 목록 화면 확인용 예시 글 (기본 글 3개만 있을 때 한 번만 추가)
     if db.execute("SELECT COUNT(*) FROM posts").fetchone()[0] > 3:
         return
     now = int(time.time())
@@ -222,9 +203,6 @@ def seed_more_posts(db):
     )
 
 
-# ---------------------------------------------------------------------------
-# 아주 단순한 JWT 구현
-# ---------------------------------------------------------------------------
 def b64url(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
@@ -270,9 +248,6 @@ def require_login():
     return claims, None
 
 
-# ---------------------------------------------------------------------------
-# 인증
-# ---------------------------------------------------------------------------
 @app.post("/api/login")
 def login():
     data = request.get_json(silent=True) or {}
@@ -354,13 +329,10 @@ def me():
     return jsonify({"ok": True, "user": user_json(user)})
 
 
-# ---------------------------------------------------------------------------
-# 게시판
-# ---------------------------------------------------------------------------
 @app.get("/api/posts")
 def list_posts():
     q = request.args.get("q", "")
-    search_type = request.args.get("type", "title")  # title | content | title_content | author
+    search_type = request.args.get("type", "title")
     conditions = {
         "title": "p.title LIKE ?",
         "content": "p.content LIKE ?",
@@ -439,7 +411,6 @@ def update_post(post_id):
         "is_secret = COALESCE(?, is_secret) WHERE id = ?",
         (data.get("title"), data.get("content"), secret_flag, post_id),
     )
-    # 9단계: image_url 키가 있으면 첨부 이미지 교체 (null 이면 첨부 삭제)
     if cur.rowcount and "image_url" in data:
         image_url = data.get("image_url") or None
         db.execute(
@@ -484,9 +455,6 @@ def add_comment(post_id):
     return jsonify({"ok": True})
 
 
-# ---------------------------------------------------------------------------
-# 9단계: 이미지 업로드
-# ---------------------------------------------------------------------------
 @app.post("/api/upload")
 def upload():
     claims, err = require_login()
@@ -514,16 +482,13 @@ def set_profile_image():
     if err:
         return err
     data = request.get_json(silent=True) or {}
-    image_url = data.get("image_url") or None  # null 이면 기본 이미지로
+    image_url = data.get("image_url") or None
     db = get_db()
     db.execute("UPDATE users SET profile_image = ? WHERE username = ?", (image_url, claims["sub"]))
     db.commit()
     return jsonify({"ok": True, "profile_image": image_url})
 
 
-# ---------------------------------------------------------------------------
-# 포인트
-# ---------------------------------------------------------------------------
 @app.get("/api/points")
 def my_points():
     claims, err = require_login()
@@ -573,9 +538,6 @@ def send_points():
     return jsonify({"ok": True, "message": f"{to_user}님에게 {amount} 포인트를 보냈습니다."})
 
 
-# ---------------------------------------------------------------------------
-# 관리자
-# ---------------------------------------------------------------------------
 @app.get("/api/admin/users")
 def admin_users():
     claims, err = require_login()
@@ -588,9 +550,6 @@ def admin_users():
     return jsonify({"ok": True, "users": [dict(r) for r in rows]})
 
 
-# ---------------------------------------------------------------------------
-# 10단계: 이벤트 (출석 체크)
-# ---------------------------------------------------------------------------
 EVENTS = [
     {"id": 1, "title": "12월 출석 체크하면 매일 100P", "url": "/event/attendance"},
 ]
@@ -630,7 +589,6 @@ function done() {
 function token() {
   return window.BugTalk ? BugTalk.getToken() : null;
 }
-// 페이지를 열었을 때 오늘 이미 출석했으면 처음부터 "출석 완료"로 보여 주기
 (function () {
   var t = token();
   if (!t) return;
@@ -640,7 +598,6 @@ function token() {
     .catch(function () {});
 })();
 function attend() {
-  // 앱의 WebView 안이면 앱이 넣어 준 BugTalk 객체로 로그인 토큰을 받아요
   var token = window.BugTalk ? BugTalk.getToken() : null;
   if (!token) { msg("앱에서 로그인한 뒤 눌러 주세요"); return; }
   fetch("/api/attendance", { method: "POST", headers: { "Authorization": "Bearer " + token } })
@@ -694,9 +651,6 @@ def attend():
     return jsonify({"ok": True, "message": "출석 완료! 100P를 받았어요"})
 
 
-# ---------------------------------------------------------------------------
-# 12단계: 사용 통계 수집
-# ---------------------------------------------------------------------------
 ANALYTICS_KEY = "bt_analytics_7f3a91c2e8d54b06"
 
 
@@ -743,5 +697,4 @@ def index():
 
 if __name__ == "__main__":
     init_db()
-    # 127.0.0.1 에만 바인딩: 같은 PC 의 에뮬레이터(10.0.2.2)에서만 접속 가능
     app.run(host="127.0.0.1", port=5000, debug=False)

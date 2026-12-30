@@ -61,7 +61,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
 
         JSONObject body = new JSONObject();
         try {
-            body.put("username", CurrentUser.username);   // [취약점 심기]
+            body.put("username", CurrentUser.username);
             body.put("current_password", current);
             body.put("new_password", newPass);
         } catch (JSONException e) {
@@ -84,7 +84,6 @@ public class ChangePasswordActivity extends AppCompatActivity {
         });
     }
 
-    // 저장된 로그인 정보(자동 로그인, 지문 로그인)를 모두 지우고 로그인 화면으로
     private void logoutAll() {
         new SessionManager(this).clear();
         new BioStore(this).clear();

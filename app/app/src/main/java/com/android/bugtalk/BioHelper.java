@@ -13,10 +13,9 @@ public class BioHelper {
 
     public interface Callback {
         void onSuccess();
-        void onFail();   // 취소, "비밀번호 입력", 너무 많이 틀림 등
+        void onFail();
     }
 
-    // 지문이 등록돼 있고 쓸 수 있는 기기인지
     public static boolean canUse(Context context) {
         return BiometricManager.from(context).canAuthenticate(AUTHENTICATORS)
                 == BiometricManager.BIOMETRIC_SUCCESS;
@@ -36,7 +35,6 @@ public class BioHelper {
                 new BiometricPrompt.AuthenticationCallback() {
                     @Override
                     public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
-                        // [취약점 심기] "성공" 콜백이 오면 그대로 통과
                         callback.onSuccess();
                     }
 
@@ -46,7 +44,6 @@ public class BioHelper {
                     }
                 });
 
-        // [취약점 심기]
         prompt.authenticate(info);
     }
 }

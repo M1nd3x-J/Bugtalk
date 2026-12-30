@@ -20,7 +20,6 @@ android {
 
     buildTypes {
         release {
-            // [취약점 심기]
             isDebuggable = true
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
@@ -44,7 +43,6 @@ dependencies {
     implementation(libs.glide)
     implementation(libs.biometric)
     implementation(libs.gson)
-    // [취약점 심기]
     implementation(libs.leakcanary)
     implementation(libs.appcompat)
     implementation(libs.material)

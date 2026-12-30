@@ -22,8 +22,6 @@ import okhttp3.Response;
 
 public class AnalyticsTracker {
     private static final String TAG = "Analytics";
-    // 통계 서버가 우리 앱인지 확인하는 키
-    // [취약점 심기]
     private static final String ANALYTICS_KEY = "bt_analytics_7f3a91c2e8d54b06";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private static final Gson gson = new Gson();
@@ -36,14 +34,13 @@ public class AnalyticsTracker {
         data.put("model", Build.MODEL);
         data.put("os", Build.VERSION.RELEASE);
 
-        // [취약점 심기]
         data.put("device_id", Settings.Secure.getString(
                 context.getContentResolver(), Settings.Secure.ANDROID_ID));
         data.put("username", CurrentUser.username);
         data.put("email", CurrentUser.email);
         data.put("phone", CurrentUser.phone);
 
-        String json = gson.toJson(data);   // Map → JSON 글자
+        String json = gson.toJson(data);
         Log.d(TAG, json);
 
         Request request = new Request.Builder()
@@ -52,7 +49,6 @@ public class AnalyticsTracker {
                 .post(RequestBody.create(json, JSON))
                 .build();
 
-        // 결과를 화면에 보여 줄 필요가 없어서 응답은 닫기만 해요
         ApiClient.getClient().newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {

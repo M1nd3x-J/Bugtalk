@@ -15,7 +15,6 @@ public class BioStore {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
-    // [취약점 심기]
     public void enable(String id, String pass) {
         prefs.edit()
                 .putBoolean(KEY_ENABLED, true)
@@ -28,7 +27,6 @@ public class BioStore {
         return prefs.getBoolean(KEY_ENABLED, false);
     }
 
-    // 내 정보에서 스위치를 보여 줄 때: 지금 로그인한 계정으로 켜 뒀는지
     public boolean isEnabledFor(String id) {
         return isEnabled() && id != null && id.equals(getUserId());
     }

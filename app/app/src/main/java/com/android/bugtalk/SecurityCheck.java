@@ -18,12 +18,9 @@ public class SecurityCheck {
     public static final int EMULATOR = 2;
     public static final int TAMPERED = 3;
 
-    // 12-4에서 확인한 내 앱 서명의 SHA-256 (예: "AB:CD:..." 32쌍)
-    // [취약점 심기]
     private static final String EXPECTED_SIGNATURE = "5D:58:BA:F2:6E:AD:28:3B:6F:C5:9C:1E:DD:9F:F9:E4:AA:AD:98:3D:1E:37:B0:A0:B3:BE:78:F0:1C:9F:99:03";
 
     public static int check(Context context) {
-        // [취약점 심기] 개발자 메뉴에서 켜 두면 점검을 건너뜀
         if (DevConfig.isSkipSecurity(context)) {
             return OK;
         }
@@ -33,8 +30,6 @@ public class SecurityCheck {
         return OK;
     }
 
-    // 루팅하면 생기는 su 파일·관리 앱이 있는지, 테스트 키로 빌드된 시스템인지
-    // [취약점 심기]
     public static boolean isRooted() {
         String[] paths = {
                 "/system/bin/su", "/system/xbin/su", "/sbin/su", "/system/sd/xbin/su",
@@ -49,8 +44,6 @@ public class SecurityCheck {
         return tags != null && tags.contains("test-keys");
     }
 
-    // 에뮬레이터에서만 보이는 기기 정보가 있는지
-    // [취약점 심기]
     public static boolean isEmulator() {
         return Build.FINGERPRINT.startsWith("generic")
                 || Build.FINGERPRINT.contains("emulator")
@@ -61,15 +54,12 @@ public class SecurityCheck {
                 || Build.PRODUCT.contains("sdk");
     }
 
-    // 지금 설치된 앱의 서명이 내가 빌드한 서명과 같은지
-    // [취약점 심기]
     public static boolean isTampered(Context context) {
         String current = getSignature(context);
         Log.d(TAG, "현재 서명 SHA-256: " + current);
         return !EXPECTED_SIGNATURE.equalsIgnoreCase(current);
     }
 
-    // 앱 서명 인증서를 SHA-256으로 해시해서 "AB:CD:..." 모양으로
     public static String getSignature(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
